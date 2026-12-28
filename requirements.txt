@@ -1,1 +1,5 @@
 streamlit
+pypdf
+python-pptx
+google-genai
+python-dotenv
