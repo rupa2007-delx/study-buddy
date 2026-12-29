@@ -5,6 +5,7 @@ from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from brain import ask_ai
 from quiz import make_quiz
+from robot import scene_html
 
 DATA = Path("data")
 DATA.mkdir(exist_ok=True)
@@ -37,7 +38,9 @@ def read_file(path):
 
 
 st.title("🤖 Study Buddy")
-st.write("Beep boop! Give me your coursework and I'll keep it safe.")
+robot_slot = st.empty()
+robot_slot.markdown(scene_html("happy"), unsafe_allow_html=True)
+st.write("Beep boop! I'm Chip. Give me your coursework and I'll keep it safe.")
 
 uploaded = st.file_uploader(
     "Drop your PDFs or PPTs here",
@@ -72,12 +75,14 @@ else:
         if not text.strip():
             st.warning("I couldn't find any text to make questions from. 🖼️")
         else:
+            robot_slot.markdown(scene_html("think"), unsafe_allow_html=True)
             with st.spinner("Thinking up questions... 🤔"):
                 try:
                     st.session_state.quiz = make_quiz(text)
                     st.session_state.quiz_id = st.session_state.get("quiz_id", 0) + 1
                 except Exception as e:
                     st.error(f"Oops, my brain got tangled. 🌀 Reason: {e}")
+            robot_slot.markdown(scene_html("happy"), unsafe_allow_html=True)
 
     if "quiz" in st.session_state:
         qid = st.session_state.quiz_id
@@ -100,15 +105,20 @@ else:
                     st.error(f"❌ {q['question']}\n\nAnswer: {right}\n\n{q['explanation']}")
             total = len(st.session_state.quiz)
             if score == total:
+                robot_slot.markdown(scene_html("cheer"), unsafe_allow_html=True)
                 st.balloons()
                 st.write(f"## 🤖🎉 {score}/{total} Perfect! I'm so proud of you!")
             elif score >= total / 2:
+                robot_slot.markdown(scene_html("happy"), unsafe_allow_html=True)
                 st.write(f"## 🤖😊 {score}/{total} Nice work! Let's get them all next time.")
             else:
+                robot_slot.markdown(scene_html("sad"), unsafe_allow_html=True)
                 st.write(f"## 🤖💪 {score}/{total} Don't worry, we'll try again together!")
 
 st.subheader("💬 Chat with the robot")
 question = st.text_input("Ask me anything")
 if st.button("Ask 🤖") and question:
+    robot_slot.markdown(scene_html("think"), unsafe_allow_html=True)
     with st.spinner("Thinking..."):
         st.write(ask_ai(question))
+    robot_slot.markdown(scene_html("happy"), unsafe_allow_html=True)
